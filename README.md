@@ -32,8 +32,8 @@ Reemplaza el tablero de Miro con un sitio propio con panel admin, estados autom√
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/gmetutnfrlp/cursos-gmet.git
-cd cursos-gmet
+git clone https://github.com/gmetutnfrlp/gmet-cursos.git
+cd gmet-cursos
 ```
 
 ### 2. Instalar dependencias
