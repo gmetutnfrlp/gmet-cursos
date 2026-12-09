@@ -13,7 +13,7 @@ export type Course = {
   category: string; // ej: "Backend", "Data", "IA", "Diseño", etc.
   category_custom: string | null; // texto libre cuando category === "Otro"
   age_range: string | null; // ej: "18-35 años", "Sin límite"
-  status: "draft" | "published";
+  status: "draft" | "in_review" | "published";
   registration_deadline: string | null; // ISO date, null si no tiene fecha
   access_url: string;
   is_active: boolean; // control manual por si quieren desactivar uno

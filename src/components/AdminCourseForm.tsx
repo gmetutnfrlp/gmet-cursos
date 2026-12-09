@@ -34,7 +34,7 @@ interface FormState {
   category: string;
   categoryCustom: string;
   ageRange: string;
-  status: "draft" | "published";
+  status: "draft" | "in_review" | "published";
   registration_deadline: string;
   access_url: string;
   is_active: boolean;
@@ -340,12 +340,13 @@ export default function AdminCourseForm({
             onChange={(event) =>
               setForm({
                 ...form,
-                status: event.target.value as "draft" | "published",
+                status: event.target.value as "draft" | "in_review" | "published",
               })
             }
           >
-            <option value="published">Publicado</option>
             <option value="draft">Borrador</option>
+            <option value="in_review">En edición</option>
+            <option value="published">Publicado</option>
           </select>
         </div>
       </div>

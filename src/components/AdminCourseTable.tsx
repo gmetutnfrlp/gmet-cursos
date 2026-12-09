@@ -10,6 +10,7 @@ interface AdminCourseTableProps {
   courses: Course[];
   onEdit: (course: Course) => void;
   onDelete: (id: string) => void;
+  onStatusChange: (id: string, status: Course["status"]) => void;
 }
 
 type SortKey =
@@ -24,7 +25,14 @@ const ALL_FILTER = "Todos";
 
 const STATUS_LABELS: Record<Course["status"], string> = {
   published: "Publicado",
+  in_review: "En edición",
   draft: "Borrador",
+};
+
+const STATUS_BADGE_CLASS: Record<Course["status"], string> = {
+  published: "bg-green-500/15 text-green-400",
+  in_review: "bg-yellow-500/15 text-yellow-400",
+  draft: "bg-gray-500/15 text-gray-400",
 };
 
 function formatDeadline(deadline: string | null) {
@@ -75,6 +83,7 @@ export default function AdminCourseTable({
   courses,
   onEdit,
   onDelete,
+  onStatusChange,
 }: AdminCourseTableProps) {
   const [pendingDelete, setPendingDelete] = useState<Course | null>(null);
   const [viewDescription, setViewDescription] = useState<Course | null>(null);
@@ -328,11 +337,7 @@ export default function AdminCourseTable({
                 </td>
                 <td className="px-4 py-3">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${
-                      course.status === "published"
-                        ? "bg-green-500/15 text-green-400"
-                        : "bg-yellow-500/15 text-yellow-400"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[course.status]}`}
                   >
                     {STATUS_LABELS[course.status]}
                   </span>
@@ -363,7 +368,7 @@ export default function AdminCourseTable({
                   {formatDeadline(course.registration_deadline)}
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => onEdit(course)}
@@ -371,6 +376,46 @@ export default function AdminCourseTable({
                     >
                       Editar
                     </button>
+
+                    {course.status === "draft" && (
+                      <button
+                        type="button"
+                        onClick={() => onStatusChange(course.id, "in_review")}
+                        className="rounded-lg border border-yellow-800 px-3 py-1 text-yellow-400 transition-colors hover:bg-yellow-950"
+                      >
+                        Revisar
+                      </button>
+                    )}
+
+                    {course.status === "in_review" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onStatusChange(course.id, "published")}
+                          className="rounded-lg border border-green-800 px-3 py-1 text-green-400 transition-colors hover:bg-green-950"
+                        >
+                          Publicar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onStatusChange(course.id, "draft")}
+                          className="rounded-lg border border-brand-plum px-3 py-1 text-brand-blush transition-colors hover:bg-brand-plum"
+                        >
+                          Volver a borrador
+                        </button>
+                      </>
+                    )}
+
+                    {course.status === "published" && (
+                      <button
+                        type="button"
+                        onClick={() => onStatusChange(course.id, "draft")}
+                        className="rounded-lg border border-brand-plum px-3 py-1 text-brand-blush transition-colors hover:bg-brand-plum"
+                      >
+                        Despublicar
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => setPendingDelete(course)}
