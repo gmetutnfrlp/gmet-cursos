@@ -34,7 +34,13 @@ Verificar:
 
 ### Local: `.env.local`
 
-Copiar `.env.example` y completar:
+Copiar `.env.example` y completar. También podés ejecutar el asistente:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1
+```
+
+La guía de cada credencial está en [`docs/CREDENTIALS.md`](CREDENTIALS.md).
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=...
