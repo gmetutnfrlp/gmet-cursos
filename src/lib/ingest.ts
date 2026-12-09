@@ -673,10 +673,10 @@ export async function runIngest(
 ): Promise<IngestResult> {
   const admin = createSupabaseAdminClient();
   const queries = options.queries?.length
-    ? options.queries
+    ? options.queries.slice(0, 4)
     : DEFAULT_INGEST_QUERIES.slice(0, 2);
-  const maxResults = options.maxResults ?? 3;
-  const maxCandidates = options.maxCandidates ?? 4;
+  const maxResults = Math.min(Math.max(options.maxResults ?? 3, 1), 10);
+  const maxCandidates = Math.min(Math.max(options.maxCandidates ?? 4, 1), 8);
 
   if (options.demo) {
     const inserted = await insertCandidates(admin, DEMO_CANDIDATES);

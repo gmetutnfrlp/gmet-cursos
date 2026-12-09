@@ -276,6 +276,12 @@ export default function CandidateInbox({ onApproved }: CandidateInboxProps) {
                   </span>
                 </div>
 
+                {candidate.evidence?.demo === "true" && (
+                  <span className="mt-2 inline-flex rounded-full bg-brand-plum px-2 py-0.5 font-dmsans text-[10px] uppercase tracking-wide text-brand-blush">
+                    Demo
+                  </span>
+                )}
+
                 {candidate.description && (
                   <p className="mt-2 line-clamp-3 font-dmsans text-sm text-gray-300">
                     {candidate.description}
