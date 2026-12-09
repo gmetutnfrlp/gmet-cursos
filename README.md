@@ -87,7 +87,15 @@ Abrí [http://localhost:3000](http://localhost:3000) para ver el sitio público.
 
 ## Base de datos
 
-**No necesitás correr ningún SQL.** La base de datos ya está configurada en la cuenta de Supabase de GMET con todas las tablas, datos y políticas.
+La base principal ya está configurada en la cuenta de Supabase de GMET. Para
+usar la **bandeja de aprobación** hay que aplicar una migración nueva:
+
+```
+supabase/migrations/20261208000000_course_candidates.sql
+```
+
+Se ejecuta una sola vez desde Supabase → SQL Editor. No borra datos: crea la
+tabla `course_candidates` y agrega dos columnas a `courses`.
 
 Las tablas principales son:
 
@@ -109,6 +117,8 @@ El panel está en `/admin` y usa autenticación real con **Supabase Auth** (emai
 Desde el panel podés:
 - Cargar cursos manualmente con el formulario
 - Cargar cursos con el agente de IA (pegando texto libre o una URL)
+- Buscar cursos en internet y revisarlos en la bandeja de entrada
+- Publicar o rechazar candidatos encontrados por el agente
 - Editar y eliminar cursos existentes
 - Publicar o dejar en borrador cada curso
 - Buscar y filtrar cursos por proveedor, categoría y estado
