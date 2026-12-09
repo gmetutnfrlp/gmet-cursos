@@ -67,6 +67,23 @@ npm run dev
 Abrí [http://localhost:3000](http://localhost:3000) para ver el sitio público.
 
 ---
+## Levantar con Docker
+
+Requisito: tener [Docker](https://www.docker.com/) y Docker Compose instalados.
+
+```bash
+docker compose up --build
+```
+
+Igual necesitás el archivo `.env.local` con las variables de Supabase y Gemini (ver sección 2) — `docker-compose.yml` las lee de ahí.
+
+Para bajar el contenedor:
+
+```bash
+docker compose down
+```
+
+## 4. Deployar en Vercel
 
 ## Base de datos
 
