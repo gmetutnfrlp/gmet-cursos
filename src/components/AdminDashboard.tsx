@@ -9,6 +9,7 @@ import type { Course, CourseExtracted } from "@/types/course";
 import AdminCourseForm from "@/components/AdminCourseForm";
 import AdminCourseTable from "@/components/AdminCourseTable";
 import AICoursLoader from "@/components/AICoursLoader";
+import CandidateInbox from "@/components/CandidateInbox";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -70,6 +71,8 @@ export default function AdminDashboard() {
             </button>
           </div>
         </header>
+
+        <CandidateInbox onApproved={loadCourses} />
 
         <AICoursLoader onExtracted={setExtractedValues} />
 

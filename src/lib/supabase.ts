@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Course, Provider } from "@/types/course";
+import type { Course, CourseCandidate, Provider } from "@/types/course";
 
 
 type CourseRow = Omit<Course, "provider">;
@@ -7,6 +7,19 @@ type CourseRow = Omit<Course, "provider">;
 export type Database = {
   public: {
     Tables: {
+      course_candidates: {
+        Row: CourseCandidate;
+        Insert: Omit<
+          CourseCandidate,
+          "id" | "created_at" | "reviewed_at"
+        > & {
+          id?: string;
+          created_at?: string;
+          reviewed_at?: string | null;
+        };
+        Update: Partial<Omit<CourseCandidate, "id" | "created_at">>;
+        Relationships: [];
+      };
       courses: {
         Row: CourseRow;
         Insert: Omit<CourseRow, "id" | "created_at"> & {

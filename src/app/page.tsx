@@ -2,6 +2,7 @@ import { CloudOff, LogIn } from "lucide-react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { isAdminEmail } from "@/lib/admin";
 import { sortCoursesByStatus } from "@/lib/courseUtils";
 import CourseCatalog from "@/components/CourseCatalog";
 import type { Course } from "@/types/course";
@@ -28,6 +29,8 @@ export default async function HomePage() {
     data: { user },
   } = await supabaseServer.auth.getUser();
 
+  const isAdmin = user ? isAdminEmail(user.email) : false;
+
   return (
     <main className="min-h-screen bg-brand-dark px-4 py-10 sm:px-8">
       <div className="mx-auto max-w-6xl">
@@ -41,13 +44,23 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <Link
-            href={user ? "/admin" : "/admin/login"}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-plum px-3 py-1.5 font-dmsans text-xs text-brand-blush transition-colors hover:bg-brand-surface"
-          >
-            <LogIn size={14} />
-            {user ? "Panel admin" : "Iniciar sesión"}
-          </Link>
+          {isAdmin ? (
+            <Link
+              href="/admin"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-plum px-3 py-1.5 font-dmsans text-xs text-brand-blush transition-colors hover:bg-brand-surface"
+            >
+              <LogIn size={14} />
+              Panel admin
+            </Link>
+          ) : !user ? (
+            <Link
+              href="/admin/login"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-plum px-3 py-1.5 font-dmsans text-xs text-brand-blush transition-colors hover:bg-brand-surface"
+            >
+              <LogIn size={14} />
+              Iniciar sesión
+            </Link>
+          ) : null}
         </header>
 
         {error ? (

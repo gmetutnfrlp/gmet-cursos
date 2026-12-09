@@ -52,8 +52,25 @@ Los valores de Supabase los encontrás en el dashboard del proyecto GMET en **Pr
 NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
 
+# Solo servidor: lo usan las rutas /api/admin/* para escribir candidatos.
+# Nunca lo expongas en el navegador.
+SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key
+
 # Gemini API — conseguila en aistudio.google.com con la cuenta de GMET
 GEMINI_API_KEY=tu-gemini-key
+GEMINI_MODEL=gemini-3.6-flash
+
+# Tavily — plan free de 1.000 créditos/mes
+TAVILY_API_KEY=tu-tavily-key
+
+# Opcional: sube el rate limit de Jina Reader
+JINA_API_KEY=
+
+# Emails con rol de administrador, separados por coma
+ADMIN_EMAILS=admin@ejemplo.com
+
+# Opcional: habilita la búsqueda automática diaria de Vercel Cron
+CRON_SECRET=un-secreto-largo
 ```
 
 > **Importante:** `.env.local` está en el `.gitignore` — nunca lo subas al repositorio.
@@ -129,6 +146,48 @@ Todo curso cargado por el agente queda en estado **Borrador** hasta que lo publi
 
 ---
 
+## Búsqueda automática y bandeja de aprobación
+
+Además de la carga manual, el panel tiene una **Bandeja de entrada** con los
+cursos que encuentra un agente:
+
+1. **Buscar cursos ahora** consulta Tavily con búsquedas guardadas en español,
+   enfocadas en cursos gratuitos y remotos de tecnología.
+2. Tavily devuelve el contenido de las páginas; si falta, se usa Jina Reader.
+3. Gemini extrae los campos y una estimación de confianza.
+4. El candidato queda en `course_candidates` con estado **pending**.
+5. El admin revisa la fuente y decide **Publicar** o **Rechazar**.
+
+**El agente nunca publica solo.** Solo escribe en `course_candidates`; los
+cursos públicos se crean recién cuando un administrador aprueba.
+
+### Frecuencia
+
+- **Manual:** botón “Buscar cursos ahora”.
+- **Automática:** Vercel Cron una vez por día a las 12:00 UTC (09:00 ART),
+  configurado en `vercel.json`. Solo se activa si `CRON_SECRET` está definido.
+- **Demo sin API:** botón “Cargar demo” inserta cuatro candidatos de ejemplo
+  para probar el flujo aunque Tavily o Gemini no estén disponibles.
+
+### Migración necesaria
+
+Antes de usar la bandeja, ejecutá en Supabase → SQL Editor:
+
+```
+supabase/migrations/20261208000000_course_candidates.sql
+```
+
+### Roles
+
+`ADMIN_EMAILS` define qué cuentas pueden entrar a `/admin`. Sin esa variable,
+en producción nadie tiene acceso; en desarrollo se permite cualquier usuario
+autenticado para no bloquear el entorno local.
+
+El detalle de herramientas, frecuencias y costos está en
+[`docs/PIPELINE.md`](docs/PIPELINE.md).
+
+---
+
 ## Estructura del proyecto
 
 ```
@@ -136,11 +195,16 @@ src/
   app/
     page.tsx                  → sitio público de cursos
     admin/
-      page.tsx                → panel admin (requiere sesión activa)
+      page.tsx                → panel admin (requiere sesión + rol admin)
       login/page.tsx          → login con Supabase Auth
     api/
       extract-course/
         route.ts              → API route del agente IA (texto o URL → campos)
+      admin/
+        candidates/route.ts   → lista, aprueba o rechaza candidatos
+        ingest/route.ts       → dispara la búsqueda de cursos
+      cron/
+        ingest/route.ts       → búsqueda automática diaria (CRON_SECRET)
   components/
     CourseCard.tsx            → tarjeta de curso con estado visual
     CourseGrid.tsx            → grid responsivo con filtros por categoría
@@ -148,13 +212,25 @@ src/
     AdminCourseForm.tsx       → formulario de carga/edición de cursos
     AdminCourseTable.tsx      → tabla con filtros, buscador y ordenamiento
     AICoursLoader.tsx         → sección del agente IA (modo texto y modo link)
+    CandidateInbox.tsx        → bandeja de candidatos pendientes
   lib/
+    admin.ts                  → allowlist de emails administradores
+    api-auth.ts               → helper requireAdmin() para API routes
+    categories.ts             → categorías compartidas
+    ingest.ts                 → Tavily + Gemini + persistencia de candidatos
+    supabase.ts               → tipos y cliente Supabase
+    supabase-admin.ts         → cliente service role (solo servidor)
     supabase-browser.ts       → cliente Supabase para Client Components
     supabase-server.ts        → cliente Supabase para Server Components
     courseUtils.ts            → lógica de estados por fecha (active / expiring_soon / expired)
   types/
-    course.ts                 → tipos Course y Provider
-  middleware.ts               → protección de rutas /admin via Supabase Auth
+    course.ts                 → tipos Course, Provider y CourseCandidate
+  middleware.ts               → protección de rutas /admin + rol admin
+supabase/
+  migrations/
+    20261208000000_course_candidates.sql
+docs/
+  PIPELINE.md                 → herramientas, frecuencia y costos de la búsqueda
 ```
 
 ---

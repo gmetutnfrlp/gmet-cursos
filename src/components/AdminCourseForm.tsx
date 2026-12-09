@@ -2,21 +2,9 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
+import { CATEGORIES, OTRO_CATEGORY } from "@/lib/categories";
 import type { Course, CourseExtracted, Provider } from "@/types/course";
 
-const CATEGORIES = [
-  "Backend",
-  "Frontend",
-  "Data Analytics",
-  "IA / ML",
-  "Ciberseguridad",
-  "Diseño UX",
-  "Project Management",
-  "Cloud",
-  "Otro",
-];
-
-const OTRO_CATEGORY = "Otro";
 const NEW_PROVIDER_VALUE = "__new__";
 
 interface AdminCourseFormProps {

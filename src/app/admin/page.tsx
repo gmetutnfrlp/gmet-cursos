@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { isAdminEmail } from "@/lib/admin";
 import AdminDashboard from "@/components/AdminDashboard";
 
 export default async function AdminPage() {
@@ -10,6 +11,10 @@ export default async function AdminPage() {
 
   if (!user) {
     redirect("/admin/login");
+  }
+
+  if (!isAdminEmail(user.email)) {
+    redirect("/");
   }
 
   return <AdminDashboard />;
