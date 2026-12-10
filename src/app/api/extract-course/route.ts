@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { requireAdmin } from "@/lib/api-auth";
 import { CATEGORIES } from "@/lib/categories";
+import { generateGeminiJson, stripJsonFence } from "@/lib/gemini";
 import type { CourseExtracted } from "@/types/course";
 
 export const runtime = "nodejs";
@@ -146,21 +146,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.2,
-      },
-    });
+    const raw = await generateGeminiJson(buildPrompt(text), 1200);
 
-    const result = await model.generateContent(buildPrompt(text));
-    const raw = result.response.text();
+    if (!raw) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "La IA no respondió (modelo saturado o cuota agotada). Probá de nuevo en unos segundos.",
+        },
+        { status: 502 }
+      );
+    }
 
     let data: CourseExtracted;
     try {
-      data = parseExtractedJson(raw);
+      data = parseExtractedJson(stripJsonFence(raw));
     } catch {
       return NextResponse.json(
         {

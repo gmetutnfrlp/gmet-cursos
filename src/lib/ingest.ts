@@ -1,6 +1,6 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CATEGORIES, normalizeCategory } from "@/lib/categories";
+import { generateGeminiJson, stripJsonFence } from "@/lib/gemini";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import type { Database } from "@/lib/supabase";
 import type { CourseCandidate } from "@/types/course";
@@ -433,21 +433,6 @@ function heuristicExtract(
   );
 }
 
-function getGeminiModel() {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  return genAI.getGenerativeModel({
-    model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
-    generationConfig: {
-      responseMimeType: "application/json",
-      temperature: 0.2,
-      maxOutputTokens: 1200,
-    },
-  });
-}
-
 function buildExtractionPrompt(text: string, url: string): string {
   return `Sos un asistente que extrae información de cursos y oportunidades de formación en tecnología para mujeres.
 
@@ -493,22 +478,14 @@ async function extractWithGemini(
   result: TavilyResult,
   canonicalUrl: string
 ): Promise<CandidateDraft> {
-  const model = getGeminiModel();
-  if (!model) return heuristicExtract(result, canonicalUrl);
+  const rawText = await generateGeminiJson(
+    buildExtractionPrompt(truncate(text, 12000), canonicalUrl)
+  );
+
+  if (!rawText) return heuristicExtract(result, canonicalUrl);
 
   try {
-    const response = await model.generateContent(
-      buildExtractionPrompt(truncate(text, 12000), canonicalUrl)
-    );
-
-    const rawText = response.response
-      .text()
-      .trim()
-      .replace(/^```(?:json)?/i, "")
-      .replace(/```$/, "")
-      .trim();
-
-    const parsed = JSON.parse(rawText) as ExtractedCourse;
+    const parsed = JSON.parse(stripJsonFence(rawText)) as ExtractedCourse;
 
     if (!parsed.title || !String(parsed.title).trim()) {
       return heuristicExtract(result, canonicalUrl);
@@ -517,7 +494,7 @@ async function extractWithGemini(
     return normalizeExtracted(parsed, result, canonicalUrl);
   } catch (error) {
     console.warn(
-      `[ingest] Gemini falló para ${canonicalUrl}: ${messageOf(error)}`
+      `[ingest] JSON inválido de Gemini para ${canonicalUrl}: ${messageOf(error)}`
     );
     return heuristicExtract(result, canonicalUrl);
   }

@@ -58,7 +58,7 @@ SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key
 
 # Gemini API — conseguila en aistudio.google.com con la cuenta de GMET
 GEMINI_API_KEY=tu-gemini-key
-GEMINI_MODEL=gemini-3.6-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 
 # Tavily — plan free de 1.000 créditos/mes
 TAVILY_API_KEY=tu-tavily-key
